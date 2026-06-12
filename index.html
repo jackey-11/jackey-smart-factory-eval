@@ -1,0 +1,1543 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="工厂考察">
+<meta name="theme-color" content="#3B454C">
+<title>代工厂考察清单 — Jackey Smart</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" sizes="180x180" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><rect width='180' height='180' rx='36' fill='%233B454C'/><rect y='7' width='180' height='12' fill='%23FF330D'/><text x='90' y='110' text-anchor='middle' fill='white' font-size='64' font-weight='bold' font-family='sans-serif'>JS</text></svg>">
+
+<style>
+:root {
+  --primary: #FF330D;
+  --primary-deep: #3B454C;
+  --primary-soft: #fff0ec;
+  --danger: #c9250a;
+  --success: #2f7b58;
+  --warning: #9a5a20;
+  --bg: #F4F6F6;
+  --card-bg: #ffffff;
+  --text: #22282c;
+  --text-secondary: #657178;
+  --border: #d9e0e2;
+  --safe-bottom: env(safe-area-inset-bottom, 16px);
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang SC", "Microsoft YaHei", sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  font-size: 15px;
+  line-height: 1.55;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+  padding-bottom: calc(80px + var(--safe-bottom));
+}
+input, select, textarea { user-select: text; }
+
+/* ── Top Bar ── */
+.topbar {
+  position: sticky; top: 0; z-index: 100;
+  background: linear-gradient(135deg, #2f383e, var(--primary-deep));
+  color: #fff;
+  padding: 12px 16px;
+  display: flex; align-items: center; gap: 12px;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.18);
+  border-top: 4px solid var(--primary);
+}
+.topbar .logo { font-size: 20px; font-weight: 800; letter-spacing: -0.5px; white-space: nowrap; }
+.topbar .logo span { color: var(--primary); }
+.topbar .title { flex: 1; font-size: 12px; opacity: 0.85; line-height: 1.3; text-align: center; }
+.topbar .badge-pwa {
+  font-size: 10px; background: rgba(255,255,255,0.15); padding: 3px 8px; border-radius: 10px;
+  white-space: nowrap;
+}
+
+/* ── Supplier Switcher ── */
+.supplier-bar {
+  background: #fff; border-bottom: 1px solid var(--border);
+  padding: 8px 12px; display: flex; align-items: center; gap: 8px; overflow-x: auto;
+}
+.supplier-bar .chip {
+  flex-shrink: 0; padding: 7px 14px; border-radius: 20px; font-size: 13px; font-weight: 600;
+  background: var(--bg); color: var(--text-secondary); border: 1px solid var(--border);
+  cursor: pointer; transition: all 0.2s; white-space: nowrap;
+}
+.supplier-bar .chip.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+.supplier-bar .chip-add { border-style: dashed; }
+
+/* ── Progress Bar ── */
+.progress-wrap { padding: 10px 16px; background: #fff; border-bottom: 1px solid var(--border); }
+.progress-label { display: flex; justify-content: space-between; font-size: 12px; color: var(--text-secondary); margin-bottom: 4px; }
+.progress-track { height: 6px; background: var(--border); border-radius: 3px; overflow: hidden; }
+.progress-fill { height: 100%; background: var(--primary); border-radius: 3px; transition: width 0.4s ease; width: 0%; }
+
+/* ── Section Nav ── */
+.section-nav {
+  padding: 10px 16px; display: flex; gap: 8px; overflow-x: auto; scroll-behavior: smooth;
+  -webkit-overflow-scrolling: touch; background: #fff; border-bottom: 1px solid var(--border);
+}
+.section-nav::-webkit-scrollbar { display: none; }
+.nav-pill {
+  flex-shrink: 0; padding: 7px 14px; border-radius: 20px; font-size: 12px; font-weight: 600;
+  background: var(--bg); color: var(--text-secondary); border: 1px solid var(--border);
+  cursor: pointer; transition: all 0.2s; white-space: nowrap;
+}
+.nav-pill.active { background: var(--primary-deep); color: #fff; border-color: var(--primary-deep); }
+.nav-pill.done { background: #eaf5ef; color: var(--success); border-color: #b9d9c8; }
+
+/* ── Main Content ── */
+.main-content { padding: 12px; }
+
+/* ── Card ── */
+.card {
+  background: var(--card-bg); border: 1px solid var(--border); border-radius: 12px;
+  padding: 18px; margin-bottom: 14px; box-shadow: 0 4px 16px rgba(0,0,0,0.04);
+  scroll-margin-top: 140px;
+}
+.card h2 {
+  font-size: 17px; color: var(--primary-deep); margin-bottom: 14px; padding-bottom: 10px;
+  border-bottom: 2px solid var(--primary); display: flex; align-items: center; gap: 8px;
+}
+.card h3 { font-size: 15px; margin: 16px 0 10px; color: var(--primary); display: flex; align-items: center; gap: 6px; }
+.card h4 { font-size: 14px; margin: 14px 0 8px; color: var(--text); }
+
+/* ── Info Grid ── */
+.info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 14px; }
+.info-grid .field { display: flex; flex-direction: column; }
+.info-grid label { font-size: 11px; color: var(--text-secondary); font-weight: 700; margin-bottom: 3px; text-transform: uppercase; letter-spacing: 0.5px; }
+
+/* ── Touch Input ── */
+input, select, textarea {
+  font-family: inherit; font-size: 15px; color: var(--text);
+  background: #fff; border: 1px solid var(--border); border-radius: 8px;
+  padding: 10px 12px; transition: border-color 0.2s, box-shadow 0.2s;
+  -webkit-appearance: none; width: 100%;
+}
+input:focus, select:focus, textarea:focus {
+  outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(255,51,13,0.12);
+}
+select {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23657178' fill='none' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: right 12px center; padding-right: 32px;
+}
+textarea { min-height: 80px; resize: vertical; }
+input[type="date"] { min-height: 44px; }
+
+/* ── Big Checkbox ── */
+.tgl-row { display: flex; flex-wrap: wrap; gap: 6px 14px; }
+.tgl {
+  display: inline-flex; align-items: center; gap: 8px; font-size: 14px; line-height: 1.4;
+  padding: 6px 4px; cursor: pointer;
+}
+.tgl input[type="checkbox"] {
+  width: 24px; height: 24px; accent-color: var(--primary); cursor: pointer; flex-shrink: 0;
+}
+.tgl.checked { color: var(--primary-deep); }
+
+/* ── Score Input ── */
+.score-input {
+  width: 56px; height: 44px; text-align: center; font-size: 16px; font-weight: 600;
+  border-radius: 8px; padding: 0;
+}
+
+/* ── Badge ── */
+.badge { display: inline-block; padding: 3px 10px; border-radius: 6px; font-size: 11px; font-weight: 700; }
+.badge-red { background: #ffe0d8; color: var(--danger); }
+.badge-green { background: #eaf5ef; color: var(--success); }
+.badge-yellow { background: #fff7ed; color: var(--warning); }
+
+/* ── Table ── */
+.table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; margin: 0 -4px; padding: 0 4px; }
+table { width: 100%; min-width: 600px; border-collapse: collapse; font-size: 13px; margin-bottom: 10px; }
+th { background: #F4F6F6; padding: 9px 10px; text-align: left; font-weight: 700; border: 1px solid var(--border); font-size: 12px; text-transform: uppercase; letter-spacing: 0.3px; color: var(--primary-deep); white-space: nowrap; }
+td { padding: 9px 10px; border: 1px solid var(--border); vertical-align: middle; }
+td input, td select { font-size: 13px; padding: 7px 8px; }
+tr:nth-child(even) td { background: #fbfcfc; }
+
+/* ── Veto Items ── */
+.veto-item {
+  display: flex; align-items: center; gap: 10px; padding: 12px 14px; margin: 8px 0;
+  background: #fff0ec; border: 2px solid #ffc3b6; border-radius: 10px; font-size: 14px;
+  cursor: pointer; transition: all 0.2s; min-height: 52px;
+}
+.veto-item:active { transform: scale(0.98); }
+.veto-item.veto-pass { background: #eaf5ef; border-color: #b9d9c8; }
+.veto-item.veto-fail { background: #ffe0d8; border-color: #ff9f8b; }
+.veto-status { font-size: 13px; font-weight: 700; padding: 4px 12px; border-radius: 12px; white-space: nowrap; }
+.veto-status.fail { background: #ffe0d8; color: var(--danger); }
+.veto-status.pass { background: #eaf5ef; color: var(--success); }
+.veto-status.pending { background: #fff7ed; color: var(--warning); }
+
+/* ── Note ── */
+.note {
+  display: block; background: #fff0ec; border-left: 3px solid var(--primary);
+  padding: 10px 14px; margin: 10px 0; border-radius: 0 8px 8px 0;
+  font-size: 13px; line-height: 1.5; color: #5d2e25;
+}
+.note.danger { background: #fff0ec; border-left-color: var(--danger); color: #7c3329; }
+.note.success { background: #eaf5ef; border-left-color: var(--success); color: #1e4a32; }
+.note.warning { background: #fff7ed; border-left-color: var(--warning); color: #7a3f22; }
+
+/* ── Photo Grid ── */
+.photo-section { margin: 12px 0; }
+.photo-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: 10px; }
+.photo-thumb { position: relative; aspect-ratio: 1; border-radius: 10px; overflow: hidden; background: var(--bg); border: 1px solid var(--border); }
+.photo-thumb img { width: 100%; height: 100%; object-fit: cover; }
+.photo-thumb .del-btn {
+  position: absolute; top: 4px; right: 4px; width: 26px; height: 26px; border-radius: 50%;
+  background: rgba(0,0,0,0.55); color: #fff; border: none; font-size: 14px;
+  display: flex; align-items: center; justify-content: center; cursor: pointer;
+}
+.photo-add {
+  aspect-ratio: 1; border: 2px dashed var(--border); border-radius: 10px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 4px; cursor: pointer; color: var(--text-secondary); font-size: 12px;
+  transition: all 0.2s; background: #fafbfb;
+}
+.photo-add:active { background: var(--primary-soft); border-color: var(--primary); }
+.photo-add .icon { font-size: 28px; }
+
+/* ── Bottom Toolbar ── */
+.bottom-bar {
+  position: fixed; bottom: 0; left: 0; right: 0; z-index: 100;
+  background: rgba(255,255,255,0.95); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+  border-top: 1px solid var(--border);
+  padding: 10px 12px calc(10px + var(--safe-bottom));
+  display: flex; gap: 8px; justify-content: center;
+}
+.bottom-bar .btn {
+  flex: 1; max-width: 140px; padding: 12px 8px; border-radius: 12px; border: none;
+  font-size: 13px; font-weight: 700; cursor: pointer; transition: all 0.2s;
+  display: flex; flex-direction: column; align-items: center; gap: 3px;
+}
+.bottom-bar .btn:active { transform: scale(0.95); opacity: 0.85; }
+.bottom-bar .btn .btn-icon { font-size: 20px; }
+.btn-primary { background: var(--primary); color: #fff; }
+.btn-outline { background: #fff; border: 1.5px solid var(--border); color: var(--text); }
+.btn-dark { background: var(--primary-deep); color: #fff; }
+
+/* ── Toast ── */
+.toast {
+  position: fixed; top: 20px; left: 50%; transform: translateX(-50%); z-index: 9999;
+  background: var(--primary-deep); color: #fff; padding: 12px 24px; border-radius: 10px;
+  font-size: 14px; font-weight: 600; box-shadow: 0 8px 30px rgba(0,0,0,0.25);
+  transition: opacity 0.3s ease; pointer-events: none;
+}
+
+/* ── Modal ── */
+.modal-overlay {
+  position: fixed; inset: 0; z-index: 200; background: rgba(0,0,0,0.45);
+  display: flex; align-items: flex-end; justify-content: center;
+  backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px);
+}
+.modal-sheet {
+  width: 100%; max-width: 600px; max-height: 85vh; overflow-y: auto;
+  background: #fff; border-radius: 20px 20px 0 0; padding: 20px;
+  animation: slideUp 0.25s ease;
+}
+@keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+.modal-sheet h3 { font-size: 17px; margin-bottom: 14px; }
+.modal-sheet .field { margin-bottom: 12px; }
+.modal-sheet .field label { display: block; font-size: 12px; font-weight: 700; color: var(--text-secondary); margin-bottom: 4px; }
+
+/* ── Responsive ── */
+@media (min-width: 768px) {
+  .main-content { max-width: 900px; margin: 0 auto; }
+  .info-grid { grid-template-columns: 1fr 1fr 1fr; }
+  .bottom-bar .btn { max-width: 180px; font-size: 14px; padding: 14px 12px; }
+}
+@media (min-width: 1024px) {
+  body { display: flex; }
+  .sidebar { display: block; }
+  .main-content { flex: 1; }
+}
+
+/* ── Install Banner ── */
+.install-banner {
+  display: none; background: var(--primary-deep); color: #fff; padding: 12px 16px;
+  text-align: center; font-size: 14px; cursor: pointer; position: sticky; top: 0; z-index: 101;
+}
+.install-banner.show { display: block; }
+</style>
+</head>
+<body>
+
+<!-- Install Banner -->
+<div class="install-banner" id="installBanner" onclick="installPWA()">
+  📲 轻点此处将「工厂考察」添加到主屏幕，获得更好的离线体验
+</div>
+
+<!-- Top Bar -->
+<div class="topbar">
+  <div class="logo">Jackey<span>Smart</span></div>
+  <div class="title">代工厂考察评估</div>
+  <div class="badge-pwa" id="pwaStatus">🌐 在线</div>
+</div>
+
+<!-- Supplier Switcher -->
+<div class="supplier-bar" id="supplierBar">
+  <!-- filled by JS -->
+</div>
+
+<!-- Progress -->
+<div class="progress-wrap">
+  <div class="progress-label"><span>表单完成度</span><span id="progressPct">0%</span></div>
+  <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+</div>
+
+<!-- Section Nav -->
+<div class="section-nav" id="sectionNav">
+  <!-- filled by JS -->
+</div>
+
+<!-- Main Content -->
+<div class="main-content" id="mainContent">
+  <!-- filled by JS -->
+</div>
+
+<!-- Bottom Toolbar -->
+<div class="bottom-bar">
+  <button class="btn btn-outline" onclick="openSupplierModal()"><span class="btn-icon">➕</span>新建供应商</button>
+  <button class="btn btn-outline" onclick="exportAllData()"><span class="btn-icon">📤</span>导出数据</button>
+  <button class="btn btn-outline" onclick="importData()"><span class="btn-icon">📥</span>导入数据</button>
+  <button class="btn btn-primary" onclick="saveCurrent()"><span class="btn-icon">💾</span>保存</button>
+</div>
+
+<!-- Supplier Modal -->
+<div class="modal-overlay" id="supplierModal" style="display:none;" onclick="if(event.target===this)closeSupplierModal()">
+  <div class="modal-sheet">
+    <h3>📋 供应商信息</h3>
+    <div class="field"><label>供应商全称</label><input type="text" id="modal-name" placeholder="公司全称"></div>
+    <div class="field"><label>考察日期</label><input type="date" id="modal-date"></div>
+    <div class="field"><label>联系人</label><input type="text" id="modal-contact" placeholder="联系人姓名"></div>
+    <div style="display:flex;gap:10px;margin-top:16px;">
+      <button class="btn btn-primary" style="flex:1;padding:14px;" onclick="saveSupplier()">💾 保存</button>
+      <button class="btn btn-outline" style="flex:1;padding:14px;" onclick="closeSupplierModal()">取消</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════
+//  PWA Setup
+// ═══════════════════════════════════════
+let deferredPrompt;
+const pwaStatus = document.getElementById('pwaStatus');
+const installBanner = document.getElementById('installBanner');
+
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  deferredPrompt = e;
+  installBanner.classList.add('show');
+});
+
+async function installPWA() {
+  if (!deferredPrompt) { showToast('已安装或浏览器不支持'); return; }
+  deferredPrompt.prompt();
+  const { outcome } = await deferredPrompt.userChoice;
+  if (outcome === 'accepted') { installBanner.classList.remove('show'); pwaStatus.textContent = '📱 已安装'; }
+  deferredPrompt = null;
+}
+
+window.addEventListener('appinstalled', () => {
+  installBanner.classList.remove('show');
+  pwaStatus.textContent = '📱 已安装';
+});
+
+// Service Worker
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('sw.js').then(reg => {
+      console.log('SW registered:', reg.scope);
+      pwaStatus.textContent = '📱 离线可用';
+    }).catch(err => {
+      console.log('SW registration failed:', err);
+      pwaStatus.textContent = '🌐 在线';
+    });
+  });
+}
+
+// Detect online/offline
+window.addEventListener('online', () => { pwaStatus.textContent = '🌐 在线'; showToast('已恢复网络连接'); });
+window.addEventListener('offline', () => { pwaStatus.textContent = '📡 离线'; showToast('已进入离线模式，数据保存在本地'); });
+
+// ═══════════════════════════════════════
+//  Data Layer (IndexedDB)
+// ═══════════════════════════════════════
+const DB_NAME = 'jackey_factory_eval';
+const DB_VERSION = 1;
+let db = null;
+
+function openDB() {
+  return new Promise((resolve, reject) => {
+    const request = indexedDB.open(DB_NAME, DB_VERSION);
+    request.onupgradeneeded = (e) => {
+      const db = e.target.result;
+      if (!db.objectStoreNames.contains('suppliers')) {
+        db.createObjectStore('suppliers', { keyPath: 'id' });
+      }
+      if (!db.objectStoreNames.contains('evaluations')) {
+        db.createObjectStore('evaluations', { keyPath: 'supplierId' });
+      }
+      if (!db.objectStoreNames.contains('photos')) {
+        const photoStore = db.createObjectStore('photos', { keyPath: 'id', autoIncrement: true });
+        photoStore.createIndex('supplierId', 'supplierId', { unique: false });
+      }
+    };
+    request.onsuccess = (e) => { db = e.target.result; resolve(db); };
+    request.onerror = (e) => reject(e.target.error);
+  });
+}
+
+async function getSuppliers() {
+  if (!db) await openDB();
+  return new Promise((resolve) => {
+    const tx = db.transaction('suppliers', 'readonly');
+    const store = tx.objectStore('suppliers');
+    const req = store.getAll();
+    req.onsuccess = () => resolve(req.result || []);
+    req.onerror = () => resolve([]);
+  });
+}
+
+async function saveSupplierRecord(supplier) {
+  if (!db) await openDB();
+  return new Promise((resolve) => {
+    const tx = db.transaction('suppliers', 'readwrite');
+    tx.objectStore('suppliers').put(supplier);
+    tx.oncomplete = () => resolve();
+  });
+}
+
+async function deleteSupplierRecord(id) {
+  if (!db) await openDB();
+  await new Promise((resolve) => {
+    const tx = db.transaction('suppliers', 'readwrite');
+    tx.objectStore('suppliers').delete(id);
+    tx.oncomplete = () => resolve();
+  });
+  // Also delete evaluation and photos
+  await new Promise((resolve) => {
+    const tx = db.transaction('evaluations', 'readwrite');
+    tx.objectStore('evaluations').delete(id);
+    tx.oncomplete = () => resolve();
+  });
+  await new Promise((resolve) => {
+    const tx = db.transaction('photos', 'readwrite');
+    const idx = tx.objectStore('photos').index('supplierId');
+    const req = idx.getAllKeys(id);
+    req.onsuccess = () => {
+      req.result.forEach(k => tx.objectStore('photos').delete(k));
+      tx.oncomplete = () => resolve();
+    };
+  });
+}
+
+async function getEvaluation(supplierId) {
+  if (!db) await openDB();
+  return new Promise((resolve) => {
+    const tx = db.transaction('evaluations', 'readonly');
+    const req = tx.objectStore('evaluations').get(supplierId);
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => resolve(null);
+  });
+}
+
+async function saveEvaluation(supplierId, data) {
+  if (!db) await openDB();
+  return new Promise((resolve) => {
+    const tx = db.transaction('evaluations', 'readwrite');
+    tx.objectStore('evaluations').put({ supplierId, data, updatedAt: Date.now() });
+    tx.oncomplete = () => resolve();
+  });
+}
+
+async function getPhotos(supplierId) {
+  if (!db) await openDB();
+  return new Promise((resolve) => {
+    const tx = db.transaction('photos', 'readonly');
+    const idx = tx.objectStore('photos').index('supplierId');
+    const req = idx.getAll(supplierId);
+    req.onsuccess = () => resolve(req.result || []);
+    req.onerror = () => resolve([]);
+  });
+}
+
+async function savePhoto(supplierId, section, dataUrl) {
+  if (!db) await openDB();
+  const photo = { supplierId, section, dataUrl, createdAt: Date.now() };
+  return new Promise((resolve) => {
+    const tx = db.transaction('photos', 'readwrite');
+    const req = tx.objectStore('photos').add(photo);
+    req.onsuccess = () => resolve(req.result);
+    tx.oncomplete = () => resolve(req.result);
+  });
+}
+
+async function deletePhotoRecord(photoId) {
+  if (!db) await openDB();
+  return new Promise((resolve) => {
+    const tx = db.transaction('photos', 'readwrite');
+    tx.objectStore('photos').delete(photoId);
+    tx.oncomplete = () => resolve();
+  });
+}
+
+// ═══════════════════════════════════════
+//  State
+// ═══════════════════════════════════════
+let suppliers = [];
+let currentSupplierId = null;
+let currentEval = {};  // flat key-value for form state
+let currentPhotos = [];
+
+// ═══════════════════════════════════════
+//  Section Definitions
+// ═══════════════════════════════════════
+const sections = [
+  { id: 'basic-info',    title: '基本信息',       icon: '🏢', navLabel: '基本信息' },
+  { id: 'veto',          title: '一票否决项',     icon: '🚫', navLabel: '一票否决' },
+  { id: 'qualification', title: '基本信息核查',   icon: '📋', navLabel: '资质核查' },
+  { id: 'tech-skill',    title: '技术能力评估',   icon: '🔧', navLabel: '技术能力' },
+  { id: 'bom',           title: 'BOM完整性检查',  icon: '📦', navLabel: 'BOM检查' },
+  { id: 'quality',       title: '质量体系与过程控制', icon: '✅', navLabel: '质量控制' },
+  { id: 'environment',   title: '环境适应性确认', icon: '🌡️', navLabel: '环境适应' },
+  { id: 'fat',           title: 'FAT工厂验收测试', icon: '🏭', navLabel: 'FAT验收' },
+  { id: 'aftersales',    title: '售后能力评估',   icon: '🛠️', navLabel: '售后能力' },
+  { id: 'commercial',    title: '商务条款核查',   icon: '📝', navLabel: '商务条款' },
+  { id: 'pricing',       title: '三方案报价对比', icon: '💰', navLabel: '报价对比' },
+  { id: 'scorecard',     title: '综合评分卡',     icon: '📊', navLabel: '评分卡' },
+  { id: 'milestone',     title: '合作里程碑',     icon: '🎯', navLabel: '里程碑' },
+  { id: 'photos',        title: '现场照片',       icon: '📸', navLabel: '现场照片' },
+  { id: 'conclusion',    title: '总体结论与建议', icon: '📄', navLabel: '总体结论' },
+];
+
+function getFieldKey(sectionId, index) {
+  return sectionId + '__' + index;
+}
+
+// ═══════════════════════════════════════
+//  Render
+// ═══════════════════════════════════════
+function collectFormState() {
+  const data = {};
+  document.querySelectorAll('#mainContent input[type="text"], #mainContent input[type="number"], #mainContent input[type="date"]').forEach((el, i) => {
+    data['t_' + i] = el.value;
+  });
+  document.querySelectorAll('#mainContent textarea').forEach((el, i) => {
+    data['ta_' + i] = el.value;
+  });
+  document.querySelectorAll('#mainContent input[type="checkbox"]').forEach((el, i) => {
+    data['c_' + i] = el.checked;
+  });
+  document.querySelectorAll('#mainContent select').forEach((el, i) => {
+    data['s_' + i] = el.selectedIndex;
+  });
+  // Veto states
+  data._veto = [];
+  document.querySelectorAll('.veto-item').forEach(el => {
+    const s = el.querySelector('.veto-status');
+    let cls = 'pending';
+    if (s.classList.contains('pass')) cls = 'pass';
+    else if (s.classList.contains('fail')) cls = 'fail';
+    data._veto.push(cls);
+  });
+  return data;
+}
+
+function applyFormState(data) {
+  if (!data) return;
+  document.querySelectorAll('#mainContent input[type="text"], #mainContent input[type="number"], #mainContent input[type="date"]').forEach((el, i) => {
+    if (data['t_' + i] !== undefined) el.value = data['t_' + i];
+  });
+  document.querySelectorAll('#mainContent textarea').forEach((el, i) => {
+    if (data['ta_' + i] !== undefined) el.value = data['ta_' + i];
+  });
+  document.querySelectorAll('#mainContent input[type="checkbox"]').forEach((el, i) => {
+    if (data['c_' + i] !== undefined) el.checked = data['c_' + i];
+  });
+  document.querySelectorAll('#mainContent select').forEach((el, i) => {
+    if (data['s_' + i] !== undefined && data['s_' + i] < el.options.length) {
+      el.selectedIndex = data['s_' + i];
+    }
+  });
+  // Restore veto
+  if (data._veto) {
+    document.querySelectorAll('.veto-item').forEach((el, i) => {
+      if (data._veto[i]) {
+        const s = el.querySelector('.veto-status');
+        const cls = data._veto[i];
+        s.className = 'veto-status ' + cls;
+        s.textContent = { pending: '待核', pass: '通过', fail: '不通过' }[cls] || '待核';
+        el.classList.remove('veto-pass', 'veto-fail');
+        if (cls === 'pass') el.classList.add('veto-pass');
+        if (cls === 'fail') el.classList.add('veto-fail');
+      }
+    });
+  }
+}
+
+async function renderAll() {
+  suppliers = await getSuppliers();
+  renderSupplierBar();
+  renderSectionNav();
+
+  if (currentSupplierId) {
+    const evalRec = await getEvaluation(currentSupplierId);
+    currentEval = evalRec ? evalRec.data : {};
+    currentPhotos = await getPhotos(currentSupplierId);
+    renderMainContent();
+    if (evalRec && evalRec.data) {
+      // Defer applying form state until after DOM is built
+      requestAnimationFrame(() => applyFormState(evalRec.data));
+    }
+    updateProgress();
+  }
+}
+
+function renderSupplierBar() {
+  const bar = document.getElementById('supplierBar');
+  bar.innerHTML = suppliers.map(s => {
+    const active = s.id === currentSupplierId ? ' active' : '';
+    return `<div class="chip${active}" onclick="switchSupplier(${s.id})">${escHtml(s.name || '未命名')}</div>`;
+  }).join('') + '<div class="chip chip-add" onclick="openSupplierModal()">+ 新增</div>';
+}
+
+function renderSectionNav() {
+  const nav = document.getElementById('sectionNav');
+  nav.innerHTML = sections.map((sec, i) => {
+    let cls = 'nav-pill';
+    // Could check done status here
+    return `<span class="${cls}" onclick="scrollToSection('${sec.id}')">${sec.navLabel}</span>`;
+  }).join('');
+}
+
+function scrollToSection(id) {
+  const el = document.getElementById(id);
+  if (el) {
+    const top = el.getBoundingClientRect().top + window.pageYOffset - 160;
+    window.scrollTo({ top, behavior: 'smooth' });
+  }
+}
+
+function renderMainContent() {
+  const mc = document.getElementById('mainContent');
+  mc.innerHTML = sections.map(sec => renderSection(sec)).join('');
+  bindVetoClicks();
+  bindPhotoButtons();
+  bindScoreAutoCalc();
+  // Re-apply form state
+  if (Object.keys(currentEval).length > 0) {
+    applyFormState(currentEval);
+  }
+}
+
+function renderSection(sec) {
+  switch (sec.id) {
+    case 'basic-info': return renderBasicInfo();
+    case 'veto': return renderVeto();
+    case 'qualification': return renderQualification();
+    case 'tech-skill': return renderTechSkill();
+    case 'bom': return renderBOM();
+    case 'quality': return renderQuality();
+    case 'environment': return renderEnvironment();
+    case 'fat': return renderFAT();
+    case 'aftersales': return renderAfterSales();
+    case 'commercial': return renderCommercial();
+    case 'pricing': return renderPricing();
+    case 'scorecard': return renderScoreCard();
+    case 'milestone': return renderMilestone();
+    case 'photos': return renderPhotos();
+    case 'conclusion': return renderConclusion();
+    default: return '';
+  }
+}
+
+function sectionHeader(sec) {
+  return `<div class="card" id="${sec.id}"><h2>${sec.icon} ${sec.title}</h2>`;
+}
+function sectionFooter() {
+  return '</div>';
+}
+
+// ═══════════════════════════════════════
+//  Section Renderers (iPad-optimized)
+// ═══════════════════════════════════════
+
+function renderBasicInfo() {
+  const fields = [
+    ['供应商全称', 'text', '公司全称'],
+    ['法人名称', 'text', '法定代表人姓名'],
+    ['考察日期', 'date', ''],
+    ['地址（省/市）', 'text', '省/市/区'],
+    ['联系人', 'text', '联系人姓名'],
+    ['成立年限', 'text', '例如：8年'],
+    ['注册资金', 'text', '万元'],
+    ['员工人数', 'text', '总人数'],
+    ['厂房面积', 'text', '㎡'],
+    ['职务', 'text', '联系人职务'],
+    ['品牌名', 'text', '对外销售品牌'],
+    ['是否有外贸团队', 'select', '— 待确认,有,无'],
+    ['销售团队多少名', 'text', '销售人员数量'],
+    ['AI工程师', 'text', 'AI工程师人数'],
+    ['是否为一般纳税人', 'select', '— 待确认,是,否'],
+  ];
+  let html = sectionHeader(sections[0]);
+  html += '<div class="info-grid">';
+  fields.forEach(f => {
+    html += '<div class="field"><label>' + f[0] + '</label>';
+    if (f[1] === 'select') {
+      const opts = f[2].split(',');
+      html += '<select>' + opts.map(o => '<option>' + o.trim() + '</option>').join('') + '</select>';
+    } else if (f[1] === 'date') {
+      html += '<input type="date">';
+    } else {
+      html += '<input type="text" placeholder="' + f[2] + '">';
+    }
+    html += '</div>';
+  });
+  html += '</div>';
+  // Certifications
+  html += '<div style="margin-top:12px;display:flex;flex-wrap:wrap;gap:6px 16px;">';
+  ['ISO 9001 认证','CE 认证经验','安全生产许可证','外贸出口备案'].forEach(c => {
+    html += '<label class="tgl"><input type="checkbox"> ' + c + '</label>';
+  });
+  html += '</div>';
+  // High-tech
+  html += '<div style="margin-top:12px;padding-top:10px;border-top:1px dashed var(--border);">';
+  html += '<strong style="font-size:14px;">高企 / 资质标识：</strong>';
+  html += '<div class="tgl-row" style="margin-top:6px;">';
+  ['高新技术企业','专精特新中小企业','制造业单项冠军','小巨人','瞪羚企业','其他'].forEach(c => {
+    html += '<label class="tgl"><input type="checkbox"> ' + c + '</label>';
+  });
+  html += '<input type="text" placeholder="其他资质说明" style="width:160px;font-size:13px;padding:8px 10px;margin-top:4px;">';
+  html += '</div></div>';
+  html += sectionFooter();
+  return html;
+}
+
+function renderVeto() {
+  let html = sectionHeader(sections[1]);
+  html += '<p style="font-size:14px;color:var(--text-secondary);margin-bottom:12px;">任一不通过→直接淘汰。点击状态标签切换 通过/不通过/待核</p>';
+  [
+    '没有桥切机或石材加工设备的设计制造经验',
+    '无法提供至少 3 台已交付设备的客户案例或现场考察机会',
+    '不接受 FAT（工厂验收测试）机制',
+    '不同意关键部件品牌/型号写入合同并锁定',
+    '无法提供电气图、安全回路图等基础技术文件',
+  ].forEach((text, i) => {
+    html += `<div class="veto-item"><span class="veto-status pending">待核</span> ${text}</div>`;
+  });
+  html += sectionFooter();
+  return html;
+}
+
+function renderQualification() {
+  let html = sectionHeader(sections[2]);
+  html += '<div class="table-wrap"><table>';
+  html += '<tr><th>审查项</th><th>要求</th><th style="width:90px;">结果</th><th style="width:180px;">备注</th></tr>';
+  [
+    ['营业执照', '经营范围含机械设备制造/数控设备'],
+    ['成立年限', '≥3年（建议≥5年）'],
+    ['注册资金', '建议≥500万'],
+    ['厂房面积', '建议≥2000㎡'],
+    ['员工人数', '建议≥50人'],
+    ['桥切机制造经验', '≥3年，累计≥20台'],
+  ].forEach(r => {
+    html += `<tr><td>${r[0]}</td><td>${r[1]}</td><td><select><option>✓ 通过</option><option>✗ 不通过</option><option>— 待查</option></select></td><td><input type="text" placeholder="备注"></td></tr>`;
+  });
+  html += '</table></div>';
+  html += '<div class="note">出口资质：';
+  ['CE','UL/ETL','熏蒸木箱','外贸备案'].forEach(c => {
+    html += '<label class="tgl" style="margin-right:12px;"><input type="checkbox"> ' + c + '</label>';
+  });
+  html += '</div>';
+  html += sectionFooter();
+  return html;
+}
+
+function renderTechSkill() {
+  let html = sectionHeader(sections[3]);
+  html += '<span class="badge badge-yellow" style="margin-left:8px;">1-5分评分</span>';
+
+  // Mechanical
+  html += '<h3>🔩 机械设计能力</h3><div class="table-wrap"><table>';
+  html += '<tr><th>评估项</th><th>考察要点</th><th style="width:70px;">得分(1-5)</th></tr>';
+  [
+    ['床身/结构设计','床身刚性、焊接工艺、时效处理、防锈处理'],
+    ['横梁/龙门结构','横梁材质、截面设计、导轨安装面加工精度'],
+    ['工作台设计','最大承重、台面平面度、旋转/翻转/倾斜功能'],
+    ['导轨防水防尘','桥切机粉尘/水环境下的防护设计'],
+    ['减震降噪','主轴安装刚性、床身阻尼、隔音措施'],
+  ].forEach(r => {
+    html += `<tr><td>${r[0]}</td><td>${r[1]}</td><td><input type="number" min="1" max="5" class="score-input"></td></tr>`;
+  });
+  html += '</table></div>';
+
+  // Electrical
+  html += '<h3>⚡ 电气与自动化能力</h3><div class="table-wrap"><table>';
+  html += '<tr><th>评估项</th><th>考察要点</th><th style="width:70px;">得分(1-5)</th></tr>';
+  [
+    ['电控柜设计','布局规范、散热设计、防水防尘等级（建议IP54以上）'],
+    ['线缆规范','走线槽/拖链、信号线与动力线分离、耐油/耐水'],
+    ['伺服调试','各轴参数匹配、加减速曲线优化、共振抑制'],
+    ['安全回路','急停、限位、安全门锁、漏电保护、冗余设计'],
+    ['远程诊断','是否支持远程连接、查看日志、诊断故障'],
+    ['控制系统集成','能集成哪些控制系统'],
+    ['控制电脑','工控机品牌、电池可更换性、系统语言兼容性'],
+  ].forEach(r => {
+    html += `<tr><td>${r[0]}</td><td>${r[1]}</td><td><input type="number" min="1" max="5" class="score-input"></td></tr>`;
+  });
+  html += '</table></div>';
+
+  // Software
+  html += '<h3>💻 软件与操作界面能力</h3><div class="table-wrap"><table>';
+  html += '<tr><th>评估项</th><th>考察要点</th><th style="width:70px;">得分(1-5)</th></tr>';
+  [
+    ['多语言支持','中/英/西/阿/俄/法/韩等'],
+    ['单位切换','毫米/英寸一键切换'],
+    ['CAD文件导入','DXF/DWG/G-code/NC'],
+    ['排版功能','台面排版、自动寻边、余料管理'],
+    ['加工模板','直切/45度倒角/台盆孔/炉灶孔/圆孔/异形边'],
+    ['权限管理','操作员/工艺员/管理员分级权限'],
+    ['参数备份与日志','参数备份/恢复、运行日志导出'],
+  ].forEach(r => {
+    html += `<tr><td>${r[0]}</td><td>${r[1]}</td><td><input type="number" min="1" max="5" class="score-input"></td></tr>`;
+  });
+  html += '</table></div>';
+
+  // Control PC
+  html += '<h3>🖥️ 控制电脑专项检查（海外场景）</h3><div class="table-wrap"><table>';
+  html += '<tr><th>检查项</th><th>内容</th><th style="width:70px;">得分(1-5)</th></tr>';
+  [
+    ['工控机品牌/型号','是否为国际可采购品牌'],
+    ['内置电池','是否为通用型号（如CR2032），海外可自购更换'],
+    ['操作系统语言','Windows多语言支持，切换后控制软件正常显示'],
+    ['语言兼容性','英文/阿拉伯文/俄文系统下界面显示完整不截断'],
+    ['系统还原/备份','提供系统恢复U盘或镜像'],
+  ].forEach(r => {
+    html += `<tr><td>${r[0]}</td><td>${r[1]}</td><td><input type="number" min="1" max="5" class="score-input"></td></tr>`;
+  });
+  html += '</table></div>';
+
+  // Process capability
+  html += '<h3>⚙️ 工艺能力</h3><div class="table-wrap"><table>';
+  html += '<tr><th>评估项</th><th>考察要点</th><th style="width:70px;">达标?</th></tr>';
+  [
+    ['石材加工知识','了解石英石、岩板、天然石、大理石特性'],
+    ['切割参数','进给速度、刀盘转速、冷却水对不同材料的适配'],
+    ['崩边控制','有针对性设计/工艺/刀具经验'],
+    ['岩板加工','了解岩板高脆性、易崩裂风险和应对方案'],
+    ['水系统','水泵选型、喷嘴布局、水过滤循环、废水处理'],
+  ].forEach(r => {
+    html += `<tr><td>${r[0]}</td><td>${r[1]}</td><td><label class="tgl"><input type="checkbox"></label></td></tr>`;
+  });
+  html += '</table></div>';
+  html += '<div class="note">🧪 现场验证：让工厂用石英石/岩板现场切一块，观察成品质量。</div>';
+  html += sectionFooter();
+  return html;
+}
+
+function renderBOM() {
+  let html = sectionHeader(sections[4]);
+  html += '<div class="note">代工厂必须按以下十大类别提供完整BOM，不可缺类。</div>';
+  html += '<div class="table-wrap"><table>';
+  html += '<tr><th style="width:140px;">类别</th><th>核心内容</th><th style="width:70px;">已提供</th></tr>';
+  [
+    ['1. 主轴电机','品牌、功率、型号、转速范围、冷却方式'],
+    ['2. 伺服系统','各轴伺服电机+驱动器，品牌/型号/数量'],
+    ['3. 控制系统','PLC/CNC控制器、工控机、触摸屏、软件授权'],
+    ['4. 传动系统','导轨、滑块、齿条、丝杆、减速机、联轴器'],
+    ['5. 电气系统','变频器、断路器、接触器、继电器、开关电源、线缆'],
+    ['6. 水路和气路','水泵、喷嘴、过滤器、气缸、电磁阀、气管'],
+    ['7. 结构件','床身、横梁、工作台、防护罩、钣金外壳'],
+    ['8. 安全部件','急停、限位开关、安全门锁、警示灯、漏电保护'],
+    ['9. 易损件','刀盘、密封件、喷嘴、滤芯、皮带、轴承等'],
+    ['10. 包装和附件','工具包、备件包、说明书、装箱清单'],
+  ].forEach(r => {
+    html += `<tr><td><strong>${r[0]}</strong></td><td>${r[1]}</td><td><label class="tgl"><input type="checkbox"></label></td></tr>`;
+  });
+  html += '</table></div>';
+  html += '<div class="note warning">BOM中不接受"进口品牌""同等品质"等模糊描述，每个关键部件必须有品牌+型号。样机、量产机、报价单里的BOM要能对应起来。</div>';
+  html += sectionFooter();
+  return html;
+}
+
+function renderQuality() {
+  let html = sectionHeader(sections[5]);
+  html += '<div class="table-wrap"><table>';
+  html += '<tr><th>节点</th><th>要求</th><th style="width:70px;">具备?</th><th style="width:150px;">备注</th></tr>';
+  [
+    ['来料检验 IQC','关键部件入厂全检或抽检记录'],
+    ['结构件检验','床身焊接、时效处理、安装面精度检测'],
+    ['装配过程检验 IPQC','导轨安装、主轴同心度、线缆布线检验'],
+    ['电气测试','绝缘测试、回路测试、安全回路测试'],
+    ['空载运行','各轴全行程运行 ≥4小时，记录噪音/振动/温升'],
+    ['带载测试','实际切割≥2种材料'],
+    ['老化测试','连续运行≥8小时(建议24h)'],
+    ['出厂检验 OQC','每台设备出具出厂检测报告'],
+  ].forEach(r => {
+    html += `<tr><td>${r[0]}</td><td>${r[1]}</td><td><label class="tgl"><input type="checkbox"></label></td><td><input type="text" placeholder="备注"></td></tr>`;
+  });
+  html += '</table></div>';
+
+  html += '<h4>🔍 质量意识核查</h4><div class="tgl-row">';
+  ['专职质量人员（独立于生产）','关键工序书面SOP（非口头）','不合格品隔离区+返工记录','关键岗位培训+考核记录','量具/检测设备定期校准记录'].forEach(c => {
+    html += '<label class="tgl"><input type="checkbox"> ' + c + '</label>';
+  });
+  html += '</div>';
+  html += sectionFooter();
+  return html;
+}
+
+function renderEnvironment() {
+  let html = sectionHeader(sections[6]);
+  html += '<div class="note warning">目标市场：俄罗斯(-10°C极寒) / 沙特(+50°C极热)，必须逐项确认。</div>';
+  html += '<div class="table-wrap"><table>';
+  html += '<tr><th>检测项</th><th>验收标准</th><th style="width:70px;">确认</th></tr>';
+  [
+    ['工作温度范围','-10°C ~ +50°C'],
+    ['低温启动','-10°C能否正常启动'],
+    ['高温运行','+45°C连续4h无过热报警'],
+    ['冷却系统增强','中东版水泵加大/冷水机接口'],
+    ['润滑系统','极寒不凝固、高温不流失'],
+    ['电气元件耐温','变频器/驱动器高温降容方案'],
+    ['密封件/气管','低温不脆化、高温不软化'],
+  ].forEach(r => {
+    html += `<tr><td>${r[0]}</td><td>${r[1]}</td><td><label class="tgl"><input type="checkbox"></label></td></tr>`;
+  });
+  html += '</table></div>';
+  html += sectionFooter();
+  return html;
+}
+
+function renderFAT() {
+  let html = sectionHeader(sections[7]);
+  html += '<span class="badge badge-red" style="margin-left:8px;">核心验收</span>';
+
+  // 1. Appearance
+  html += '<h3>一、外观与配置检查</h3><div class="tgl-row">';
+  ['喷漆/钣金/焊接符合标准','铭牌内容正确、位置醒目','线缆走线整齐、标有功能标签','防护罩、安全门、警示标识齐全'].forEach(c => {
+    html += '<label class="tgl"><input type="checkbox"> ' + c + '</label>';
+  });
+  html += '</div>';
+  html += '<div class="note"><strong>📸 BOM核对</strong>：关键部件品牌/型号/数量逐项与合同BOM核对，铭牌拍照存档。</div>';
+  html += '<div class="tgl-row">';
+  ['主轴电机铭牌拍照','伺服电机铭牌拍照','驱动器铭牌拍照','导轨品牌标识拍照','控制器型号拍照','变频器铭牌拍照'].forEach(c => {
+    html += '<label class="tgl"><input type="checkbox"> ' + c + '</label>';
+  });
+  html += '</div>';
+
+  // 2. Safety
+  html += '<h3>二、安全检查 <span class="badge badge-red">一票否决</span></h3><div class="table-wrap"><table>';
+  html += '<tr><th>检测项</th><th>标准</th><th style="width:60px;">通过</th><th style="width:120px;">实测值</th></tr>';
+  [
+    ['急停','按下后所有运动部件立即停止(≤200ms)'],
+    ['各轴限位','硬限位/软限位触发正常，不冲过'],
+    ['安全门联锁','门打开无法启动自动运行'],
+    ['绝缘电阻','≥1MΩ（500V兆欧表）'],
+    ['接地连续性','≤0.1Ω'],
+    ['漏电保护','测试按钮触发正常'],
+    ['耐压测试','AC1500V/1min无击穿'],
+  ].forEach((r, i) => {
+    const hasVal = [3,4].includes(i);
+    html += `<tr><td>${r[0]}</td><td>${r[1]}</td><td><label class="tgl"><input type="checkbox"></label></td><td>${hasVal ? '<input type="text" placeholder="实测值" style="width:100px;">' : ''}</td></tr>`;
+  });
+  html += '</table></div>';
+
+  // 3. Dry run
+  html += '<h3>三、空载运行</h3><div class="tgl-row">';
+  ['各轴全行程运行30分钟，无异响无卡滞','回零重复精度 ≤标准','主轴全转速运行30分钟，无异常振动','喷水系统水量可调、覆盖均匀','润滑系统各注油点正常出油','真空/吸盘功能正常','空载噪音 ≤80dB(A)'].forEach(c => {
+    html += '<label class="tgl"><input type="checkbox"> ' + c + '</label>';
+  });
+  html += '</div>';
+
+  // 4. Processing test
+  html += '<h3>四、加工测试（每项3件）</h3>';
+  html += '<div class="note">测试材料：石英石____ / 岩板____ &nbsp; 版本: <label class="tgl"><input type="checkbox">标准版</label> <label class="tgl"><input type="checkbox">增强版</label></div>';
+  html += '<div class="table-wrap"><table>';
+  html += '<tr><th>测试项</th><th>标准</th><th style="width:50px;">件1</th><th style="width:50px;">件2</th><th style="width:50px;">件3</th><th style="width:110px;">实测值</th></tr>';
+  [
+    ['X方向直线切割1m','≤±0.3mm(标)/0.2mm(增)', true],
+    ['Y方向直线切割1m','≤±0.3mm(标)/0.2mm(增)', true],
+    ['45度倒角(3件拼接)','间隙≤0.5mm(标)/0.3mm(增)', false],
+    ['台盆孔(φ300mm)','圆度≤±0.5mm(标)/0.3mm(增)', true],
+    ['炉灶孔(方+圆角)','尺寸≤±0.5mm(标)/0.3mm(增)', true],
+    ['异形切割(弧线+拐角)','路径偏差≤±0.5mm', true],
+  ].forEach(r => {
+    html += `<tr><td>${r[0]}</td><td>${r[1]}</td>`;
+    if (r[2]) {
+      html += '<td><label class="tgl"><input type="checkbox"></label></td><td><label class="tgl"><input type="checkbox"></label></td><td><label class="tgl"><input type="checkbox"></label></td>';
+    } else {
+      html += '<td></td><td></td><td></td>';
+    }
+    html += `<td><input type="text" placeholder="实测值" style="width:100px;"></td></tr>`;
+  });
+  html += '</table></div>';
+  html += '<div class="tgl-row" style="margin-top:8px;">';
+  html += '<label class="tgl"><input type="checkbox"> 切割面无明显崩边</label>';
+  html += '<label class="tgl"><input type="checkbox"> 45度拼缝可接受</label>';
+  html += '</div>';
+
+  // 5. Continuous run
+  html += '<h3>五、连续运行测试</h3><div class="table-wrap"><table>';
+  html += '<tr><th>检查项</th><th>标准</th><th style="width:60px;">达标</th><th style="width:150px;">记录</th></tr>';
+  [
+    ['连续加工 ≥8小时','建议24h','实际运行____小时'],
+    ['故障次数','8h内≤1次','故障____次'],
+    ['停机时间','累计≤15分钟','停机____分钟'],
+    ['精度衰减','不超标准50%','衰减量____'],
+    ['关键部件温升','不超规格','最高____°C'],
+  ].forEach(r => {
+    html += `<tr><td>${r[0]}</td><td>${r[1]}</td><td><label class="tgl"><input type="checkbox"></label></td><td>${r[2]}</td></tr>`;
+  });
+  html += '</table></div>';
+
+  // 6. Software
+  html += '<h3>六、软件功能检查</h3><div class="tgl-row">';
+  ['中/英文界面切换正常','毫米/英寸切换正常','DXF/DWG导入正常','G-code生成正常','自动寻边功能正常','加工模板调用正常','远程诊断连接正常','参数备份/日志导出正常'].forEach(c => {
+    html += '<label class="tgl"><input type="checkbox"> ' + c + '</label>';
+  });
+  html += '</div>';
+
+  // 7. Documents
+  html += '<h3>七、资料检查</h3><div class="tgl-row">';
+  ['操作手册（中+英）','电气原理图','气路/水路图','维护保养手册','故障代码表（中英对照）','易损件清单（含采购渠道）','装箱清单','出厂检测报告'].forEach(c => {
+    html += '<label class="tgl"><input type="checkbox"> ' + c + '</label>';
+  });
+  html += '</div>';
+
+  // 8. Zero point
+  html += '<h3>八、自动找零点与出厂预设 <span class="badge badge-yellow">安装即用</span></h3>';
+  html += '<div class="note">确保设备出厂前已完成零点校准与参数预设，客户开箱安装后可直接投入使用，无需现场二次调试。</div>';
+  html += '<div class="tgl-row">';
+  ['各轴自动回零功能正常（开机一键回零）','回零方式明确（限位开关 / 编码器原点 / 扭矩回零）','回零重复精度达标（多次回零偏差 ≤ 标准）','断电再上电后零点不丢失（绝对值编码器 / 电池记忆）','出厂前各轴参数已预设（加减速、软限位、螺距补偿等）','主轴参数已预设（转速范围、换刀位置等）','系统参数已备份并存档（提供参数文件/U盘）','客户安装后通电即可运行，无需厂家派人调试'].forEach(c => {
+    html += '<label class="tgl"><input type="checkbox"> ' + c + '</label>';
+  });
+  html += '</div>';
+  html += '<div style="margin-top:10px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;">';
+  html += '<span style="font-size:13px;font-weight:600;">回零时间：</span><input type="text" placeholder="____秒" style="width:70px;">';
+  html += '<span style="font-size:13px;font-weight:600;">零点类型：</span><select><option>— 待确认</option><option>增量编码器（需每次回零）</option><option>绝对值编码器（免回零）</option><option>混合（部分轴绝对值）</option></select>';
+  html += '<span style="font-size:13px;font-weight:600;">即用：</span><select><option>— 待确认</option><option>✓ 是，开箱即用</option><option>需简单设置（≤30分钟）</option><option>✗ 需厂家现场调试</option></select>';
+  html += '</div>';
+
+  // FAT verdict
+  html += '<h3>FAT 判定</h3><div class="table-wrap"><table>';
+  html += '<tr><th style="width:80px;">类别</th><th>规则</th><th style="width:110px;">结果</th></tr>';
+  [
+    ['安全项','🔴 一票否决'],
+    ['精度项','允许≤2项在120%以内'],
+    ['功能项','允许≤2项轻微异常'],
+    ['资料项','允许≤2项缺失(发货前补齐)'],
+    ['出厂预设','全部通过方可出货'],
+  ].forEach(r => {
+    html += `<tr><td>${r[0]}</td><td>${r[1]}</td><td><select><option>—</option><option>✓ 通过</option><option>✗ 需整改</option></select></td></tr>`;
+  });
+  html += '<tr style="background:#fff7ed;"><td colspan="2"><strong>FAT 总体结论</strong></td><td><select style="font-weight:700;"><option>—</option><option>✓ FAT 通过</option><option>✗ FAT 不通过</option></select></td></tr>';
+  html += '</table></div>';
+  html += '<div class="note danger">没有通过FAT前，不建议支付全部尾款。不通过需5个工作日内提交整改方案。</div>';
+  html += sectionFooter();
+  return html;
+}
+
+function renderAfterSales() {
+  let html = sectionHeader(sections[8]);
+  html += '<div class="table-wrap"><table>';
+  html += '<tr><th>评估项</th><th>低(1分)</th><th>中(3分)</th><th>高(5分)</th><th style="width:70px;">得分</th></tr>';
+  [
+    ['远程诊断','不支持','微信视频指导','4G/云平台+日志'],
+    ['英文售后','无英文能力','有英文文档','英文工程师支持'],
+    ['备件发货','≥7天','3-5天','≤48h有库存'],
+    ['海外安装','不提供','可派遣付费','有合作服务商'],
+    ['故障响应','≥24h','8-12h','≤4h'],
+    ['技术培训','无','现场培训操作工','系统培训+手册+考核'],
+    ['保修期','<1年','1年','≥2年'],
+  ].forEach(r => {
+    html += `<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td><td><input type="number" min="1" max="5" class="score-input"></td></tr>`;
+  });
+  html += '</table></div>';
+
+  html += '<h4>🌍 出口合规能力</h4><div class="tgl-row">';
+  ['CE认证经验 / 可提供CE技术文件','熟悉目标市场电压/频率','熏蒸木箱/真空包装/防锈','英文铭牌/警示标签/安全标识','英文操作手册/维护手册','安装指南(电源/气源/水源)'].forEach(c => {
+    html += '<label class="tgl"><input type="checkbox"> ' + c + '</label>';
+  });
+  html += '</div>';
+  html += sectionFooter();
+  return html;
+}
+
+function renderCommercial() {
+  let html = sectionHeader(sections[9]);
+  html += '<div class="table-wrap"><table>';
+  html += '<tr><th style="width:140px;">条款</th><th>约定</th><th style="width:70px;">接受</th></tr>';
+  [
+    ['样机费用','样机费是否可在首批量产抵扣'],
+    ['改款费','新开发vs小改的界定'],
+    ['批量价格阶梯','1/5/10/20/50台阶梯价'],
+    ['付款方式','30%定金启动 + 70%发货前付清'],
+    ['延期赔付','0.1%-0.3%/天'],
+    ['质量赔付','同故障≥3次无偿换件/换机'],
+    ['知识产权','图纸/BOM/软件归属明确'],
+    ['排他条款','不把同款卖给竞品'],
+    ['保密条款','双向保密'],
+  ].forEach(r => {
+    html += `<tr><td><strong>${r[0]}</strong></td><td>${r[1]}</td><td><label class="tgl"><input type="checkbox"></label></td></tr>`;
+  });
+  html += '</table></div>';
+
+  html += '<h4>🤝 合作模式意向</h4><div style="display:flex;flex-wrap:wrap;gap:8px;">';
+  ['OEM（贴牌）— 用成熟机型换品牌','ODM（设计+制造）— 委托设计制造','联合开发 — 共同设计共享产权','战略合作 — 独供/区域独家'].forEach(c => {
+    html += '<label class="tgl"><input type="checkbox"> ' + c + '</label>';
+  });
+  html += '</div>';
+  html += sectionFooter();
+  return html;
+}
+
+function renderPricing() {
+  let html = sectionHeader(sections[10]);
+  html += '<span class="badge badge-yellow" style="margin-left:8px;">要求同时报价</span>';
+  html += '<div class="table-wrap"><table>';
+  html += '<tr><th>方案</th><th>控制系统</th><th>伺服/电机</th><th>导轨/传动</th><th style="width:100px;">报价(万元)</th><th style="width:70px;">含税?</th></tr>';
+  [
+    ['<strong>经济方案</strong>','维宏/广数/凯恩帝','汇川/雷赛/台达','国产导轨+齿条'],
+    ['<strong>平衡方案</strong>','维宏/新代','台达/松下/安川','HIWIN/TBI/PMI'],
+    ['<strong>高配方案</strong>','西门子/FANUC/Mitsubishi/Beckhoff','西门子/FANUC/安川/力士乐','THK/力士乐/NSK'],
+  ].forEach(r => {
+    html += `<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td><td><input type="text" placeholder="万元" style="width:90px;"></td><td><label class="tgl"><input type="checkbox"></label></td></tr>`;
+  });
+  html += '</table></div>';
+  html += '<div class="note">三方案差价是否合理，可反映代工厂品牌件采购渠道是否真实。</div>';
+  html += sectionFooter();
+  return html;
+}
+
+function renderScoreCard() {
+  let html = sectionHeader(sections[11]);
+  html += '<div class="note" style="margin-bottom:12px;"><strong>评分标准：</strong>5分=优秀 | 4分=良好 | 3分=一般 | 2分=较差 | 1分=差</div>';
+  html += '<div class="table-wrap"><table id="scoreCardTable">';
+  html += '<tr><th>维度</th><th>权重</th><th style="width:70px;">得分(1-5)</th><th style="width:70px;">加权分</th></tr>';
+  [
+    ['行业经验','0.15','15%'],
+    ['机械设计','0.10','10%'],
+    ['电气自动化','0.10','10%'],
+    ['软件能力','0.10','10%'],
+    ['供应链透明','0.10','10%'],
+    ['质量控制','0.15','15%'],
+    ['出口经验','0.10','10%'],
+    ['售后能力','0.10','10%'],
+    ['商务配合度','0.05','5%'],
+    ['报价竞争力','0.05','5%'],
+  ].forEach(r => {
+    html += `<tr data-weight="${r[1]}"><td>${r[0]}</td><td>${r[2]}</td><td><input type="number" min="1" max="5" class="score-input" oninput="autoCalcScoreCard()"></td><td class="weighted-cell">—</td></tr>`;
+  });
+  html += '<tr style="background:#F4F6F6;font-weight:700;"><td>总分</td><td>100%</td><td></td><td class="score-total" id="scoreTotal" style="font-size:18px;color:var(--primary);">—</td></tr>';
+  html += '</table></div>';
+  html += '<div class="note" style="margin-top:10px;"><strong>判定</strong>：≥3.5 <span class="badge badge-green">进入下一轮</span> &nbsp; 3.0~3.5 <span class="badge badge-yellow">备选</span> &nbsp; <3.0 <span class="badge badge-red">淘汰</span></div>';
+  html += sectionFooter();
+  return html;
+}
+
+function renderPhotos() {
+  let html = sectionHeader(sections.find(s => s.id === 'photos'));
+  html += '<p style="font-size:14px;color:var(--text-secondary);margin-bottom:12px;">📷 拍摄现场照片自动保存。点击图片可查看大图。</p>';
+  html += '<div class="photo-grid">';
+  if (currentPhotos.length === 0) {
+    html += '<div style="grid-column:1/-1;text-align:center;padding:30px;color:var(--text-secondary);">暂无照片，点击下方按钮拍照</div>';
+  } else {
+    currentPhotos.forEach(p => {
+      html += `<div class="photo-thumb" onclick="viewPhoto('${p.dataUrl}')"><img src="${p.dataUrl}"><button class="del-btn" onclick="event.stopPropagation();delPhoto(${p.id})">✕</button></div>`;
+    });
+  }
+  html += `<div class="photo-add" onclick="takePhoto(this)">
+    <span class="icon">📷</span><span>拍照</span>
+    <input type="file" accept="image/*" capture="environment" style="display:none;" onchange="handlePhotoUpload(this)">
+  </div>`;
+  html += '</div>';
+  html += sectionFooter();
+  return html;
+}
+
+function viewPhoto(dataUrl) {
+  const overlay = document.createElement('div');
+  overlay.style.cssText = 'position:fixed;inset:0;z-index:300;background:rgba(0,0,0,0.9);display:flex;align-items:center;justify-content:center;cursor:pointer;';
+  overlay.onclick = () => overlay.remove();
+  const img = document.createElement('img');
+  img.src = dataUrl;
+  img.style.cssText = 'max-width:95%;max-height:95%;object-fit:contain;border-radius:8px;';
+  overlay.appendChild(img);
+  document.body.appendChild(overlay);
+}
+
+function renderMilestone() {
+  let html = sectionHeader(sections[12]);
+  html += '<div class="table-wrap"><table>';
+  html += '<tr><th>阶段</th><th>节点</th><th>交付物 / 条件</th><th style="width:110px;">付款比例</th></tr>';
+  html += '<tr><td>M1</td><td>合同签订 — 支付定金</td><td>合同、技术协议、FAT标准签署</td><td style="color:var(--danger);font-weight:700;">30% 定金</td></tr>';
+  html += '<tr><td>M2</td><td>发货前 — 支付尾款</td><td>FAT验收通过 + 装箱照片 + 发货单</td><td style="color:var(--success);font-weight:700;">70% 尾款</td></tr>';
+  html += '</table></div>';
+  html += '<div class="note warning">定金到账后开始生产；尾款到账后发货。不接受货到付款。</div>';
+  html += sectionFooter();
+  return html;
+}
+
+function renderConclusion() {
+  let html = sectionHeader(sections[13]);
+  html += '<div style="margin-bottom:14px;display:flex;flex-wrap:wrap;gap:10px;">';
+  html += '<label class="tgl"><input type="checkbox"> <strong style="font-size:16px;">✅ 建议合作</strong></label>';
+  html += '<label class="tgl"><input type="checkbox"> <strong style="font-size:16px;">🟡 列入备选</strong></label>';
+  html += '<label class="tgl"><input type="checkbox"> <strong style="font-size:16px;color:var(--danger);">❌ 不推荐</strong></label>';
+  html += '</div>';
+
+  html += '<div style="margin-bottom:8px;"><strong>推荐合作模式：</strong></div>';
+  html += '<div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px;">';
+  ['OEM（贴牌）','ODM（设计+制造）','联合开发','战略合作'].forEach(c => {
+    html += '<label class="tgl"><input type="checkbox"> ' + c + '</label>';
+  });
+  html += '</div>';
+
+  html += '<div style="margin-bottom:8px;"><strong>推荐方案：</strong>';
+  ['经济方案','平衡方案','高配方案'].forEach(c => {
+    html += '<label class="tgl" style="margin-left:12px;"><input type="checkbox"> ' + c + '</label>';
+  });
+  html += '</div>';
+
+  html += '<div style="margin-top:14px;"><strong>主要风险/注意事项：</strong>';
+  html += '<textarea placeholder="记录该代工厂的主要风险、优势和注意事项..."></textarea></div>';
+
+  html += '<div style="margin-top:14px;"><strong>下一步行动：</strong>';
+  html += '<textarea placeholder="记录后续需要跟进的行动项..."></textarea></div>';
+
+  html += '<div style="margin-top:20px;display:flex;gap:40px;justify-content:center;text-align:center;padding-top:20px;border-top:1px solid var(--border);">';
+  html += '<div><div style="border-top:1px solid var(--text);width:140px;padding-top:6px;">考察人签名</div><div style="font-size:11px;color:var(--text-secondary);">日期: ____年____月____日</div></div>';
+  html += '<div><div style="border-top:1px solid var(--text);width:140px;padding-top:6px;">供应商代表签名</div><div style="font-size:11px;color:var(--text-secondary);">日期: ____年____月____日</div></div>';
+  html += '</div>';
+  html += sectionFooter();
+  return html;
+}
+
+// ═══════════════════════════════════════
+//  Interactions
+// ═══════════════════════════════════════
+
+function bindVetoClicks() {
+  document.querySelectorAll('.veto-item').forEach(item => {
+    item.addEventListener('click', function(e) {
+      if (e.target.tagName === 'INPUT') return;
+      const status = this.querySelector('.veto-status');
+      let current = 'pending';
+      if (status.classList.contains('pass')) current = 'pass';
+      else if (status.classList.contains('fail')) current = 'fail';
+      const next = { pending: 'pass', pass: 'fail', fail: 'pending' }[current];
+      status.className = 'veto-status ' + next;
+      status.textContent = { pending: '待核', pass: '通过', fail: '不通过' }[next];
+      this.classList.remove('veto-pass', 'veto-fail');
+      if (next === 'pass') this.classList.add('veto-pass');
+      if (next === 'fail') this.classList.add('veto-fail');
+      autoSave();
+    });
+  });
+}
+
+function bindScoreAutoCalc() {
+  // Will be called by oninput via autoCalcScoreCard()
+}
+
+function autoCalcScoreCard() {
+  const table = document.getElementById('scoreCardTable');
+  if (!table) return;
+  let total = 0;
+  table.querySelectorAll('tr[data-weight]').forEach(row => {
+    const w = parseFloat(row.getAttribute('data-weight'));
+    const input = row.querySelector('input[type="number"]');
+    const cell = row.querySelector('.weighted-cell');
+    if (!input || !cell) return;
+    const s = parseFloat(input.value) || 0;
+    const weighted = s * w;
+    cell.textContent = weighted.toFixed(2);
+    total += weighted;
+  });
+  const totalEl = document.getElementById('scoreTotal');
+  if (totalEl) totalEl.textContent = total.toFixed(2);
+}
+
+function bindPhotoButtons() {
+  // Handled via inline onclick
+}
+
+async function takePhoto(el) {
+  const fileInput = el.querySelector('input[type="file"]');
+  if (fileInput) fileInput.click();
+}
+
+async function handlePhotoUpload(input) {
+  const file = input.files[0];
+  if (!file) return;
+  // Resize and convert to dataURL for storage
+  const dataUrl = await resizeImage(file, 800);
+  if (!currentSupplierId) { showToast('请先创建/选择供应商'); return; }
+  // Find which section this photo belongs to
+  const card = input.closest('.card');
+  const sectionId = card ? card.id : '';
+  const photoId = await savePhoto(currentSupplierId, sectionId, dataUrl);
+  currentPhotos.push({ id: photoId, supplierId: currentSupplierId, section: sectionId, dataUrl });
+  renderMainContent();
+  // Re-apply saved form state after re-render
+  if (Object.keys(currentEval).length > 0) {
+    requestAnimationFrame(() => applyFormState(currentEval));
+  }
+  showToast('📸 照片已保存');
+}
+
+async function delPhoto(photoId) {
+  if (!confirm('删除这张照片？')) return;
+  await deletePhotoRecord(photoId);
+  currentPhotos = currentPhotos.filter(p => p.id !== photoId);
+  renderMainContent();
+  if (Object.keys(currentEval).length > 0) {
+    requestAnimationFrame(() => applyFormState(currentEval));
+  }
+  showToast('照片已删除');
+}
+
+function resizeImage(file, maxSize) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      const img = new Image();
+      img.onload = () => {
+        const canvas = document.createElement('canvas');
+        let w = img.width, h = img.height;
+        if (w > h && w > maxSize) { h *= maxSize / w; w = maxSize; }
+        else if (h > maxSize) { w *= maxSize / h; h = maxSize; }
+        canvas.width = w; canvas.height = h;
+        canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+        resolve(canvas.toDataURL('image/jpeg', 0.75));
+      };
+      img.src = e.target.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+// ═══════════════════════════════════════
+//  Supplier Management
+// ═══════════════════════════════════════
+
+async function switchSupplier(id) {
+  // Auto-save current first
+  if (currentSupplierId) {
+    await saveCurrentSilent();
+  }
+  currentSupplierId = id;
+  currentEval = {};
+  currentPhotos = [];
+  const evalRec = await getEvaluation(id);
+  if (evalRec) currentEval = evalRec.data || {};
+  currentPhotos = await getPhotos(id);
+  renderAll();
+  updateProgress();
+}
+
+async function openSupplierModal() {
+  document.getElementById('supplierModal').style.display = 'flex';
+  document.getElementById('modal-name').value = '';
+  document.getElementById('modal-date').value = new Date().toISOString().slice(0,10);
+  document.getElementById('modal-contact').value = '';
+}
+
+function closeSupplierModal() {
+  document.getElementById('supplierModal').style.display = 'none';
+}
+
+async function saveSupplier() {
+  const name = document.getElementById('modal-name').value.trim();
+  if (!name) { showToast('请输入供应商名称'); return; }
+  const supplier = {
+    id: Date.now(),
+    name: name,
+    date: document.getElementById('modal-date').value,
+    contact: document.getElementById('modal-contact').value.trim(),
+    createdAt: Date.now(),
+  };
+  await saveSupplierRecord(supplier);
+  closeSupplierModal();
+  currentSupplierId = supplier.id;
+  currentEval = {};
+  currentPhotos = [];
+  await renderAll();
+  showToast('✅ 供应商已创建：' + name);
+}
+
+// ═══════════════════════════════════════
+//  Save / Load
+// ═══════════════════════════════════════
+
+async function saveCurrent() {
+  if (!currentSupplierId) { showToast('⚠️ 请先创建/选择供应商'); return; }
+  const data = collectFormState();
+  await saveEvaluation(currentSupplierId, data);
+  currentEval = data;
+  updateProgress();
+  showToast('💾 已保存');
+}
+
+async function saveCurrentSilent() {
+  if (!currentSupplierId) return;
+  const data = collectFormState();
+  await saveEvaluation(currentSupplierId, data);
+  currentEval = data;
+  updateProgress();
+}
+
+function autoSave() {
+  if (!currentSupplierId) return;
+  // Debounced auto-save
+  clearTimeout(window._autoSaveTimer);
+  window._autoSaveTimer = setTimeout(() => saveCurrentSilent(), 1500);
+}
+
+// Auto-save on any input change
+document.addEventListener('input', (e) => {
+  if (e.target.closest('#mainContent')) {
+    autoSave();
+  }
+});
+document.addEventListener('change', (e) => {
+  if (e.target.closest('#mainContent')) {
+    autoSave();
+  }
+});
+
+function updateProgress() {
+  if (!currentSupplierId) { document.getElementById('progressPct').textContent = '0%'; document.getElementById('progressFill').style.width = '0%'; return; }
+  const checkboxes = document.querySelectorAll('#mainContent input[type="checkbox"]');
+  const textInputs = document.querySelectorAll('#mainContent input[type="text"], #mainContent input[type="number"], #mainContent input[type="date"], #mainContent textarea');
+  const selects = document.querySelectorAll('#mainContent select');
+
+  let filled = 0, total = 0;
+
+  // Count checkboxes checked
+  checkboxes.forEach(cb => { total++; if (cb.checked) filled++; });
+
+  // Count non-empty text inputs
+  textInputs.forEach(el => { total++; if (el.value && el.value.trim()) filled++; });
+
+  // Count non-default selects
+  selects.forEach(el => { total++; if (el.selectedIndex > 0) filled++; });
+
+  const pct = total > 0 ? Math.round((filled / total) * 100) : 0;
+  document.getElementById('progressPct').textContent = pct + '%';
+  document.getElementById('progressFill').style.width = pct + '%';
+}
+
+// ═══════════════════════════════════════
+//  Import / Export
+// ═══════════════════════════════════════
+
+async function exportAllData() {
+  const suppliers = await getSuppliers();
+  const exportData = [];
+  for (const s of suppliers) {
+    const evalRec = await getEvaluation(s.id);
+    const photos = await getPhotos(s.id);
+    exportData.push({
+      supplier: s,
+      evaluation: evalRec ? evalRec.data : {},
+      photos: photos,
+      exportedAt: new Date().toISOString(),
+    });
+  }
+  const blob = new Blob([JSON.stringify(exportData, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'jackey_smart_factory_eval_' + new Date().toISOString().slice(0,10) + '.json';
+  a.click();
+  URL.revokeObjectURL(url);
+  showToast('📤 数据已导出（含照片）');
+}
+
+function importData() {
+  const input = document.createElement('input');
+  input.type = 'file';
+  input.accept = '.json';
+  input.onchange = async (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    try {
+      const text = await file.text();
+      const data = JSON.parse(text);
+      if (!Array.isArray(data)) throw new Error('格式错误');
+      let imported = 0;
+      for (const item of data) {
+        if (!item.supplier || !item.supplier.id) continue;
+        await saveSupplierRecord(item.supplier);
+        if (item.evaluation) {
+          await saveEvaluation(item.supplier.id, item.evaluation);
+        }
+        if (item.photos && Array.isArray(item.photos)) {
+          for (const p of item.photos) {
+            await savePhoto(item.supplier.id, p.section || '', p.dataUrl);
+          }
+        }
+        imported++;
+      }
+      await renderAll();
+      showToast('📥 已导入 ' + imported + ' 个供应商数据');
+    } catch(err) {
+      showToast('❌ 导入失败：' + err.message);
+    }
+  };
+  input.click();
+}
+
+// ═══════════════════════════════════════
+//  Utility
+// ═══════════════════════════════════════
+
+function showToast(msg) {
+  const existing = document.querySelector('.toast');
+  if (existing) existing.remove();
+  const toast = document.createElement('div');
+  toast.className = 'toast';
+  toast.textContent = msg;
+  document.body.appendChild(toast);
+  setTimeout(() => { toast.style.opacity = '0'; setTimeout(() => toast.remove(), 300); }, 2000);
+}
+
+function escHtml(s) {
+  const div = document.createElement('div');
+  div.textContent = s;
+  return div.innerHTML;
+}
+
+// ═══════════════════════════════════════
+//  Init
+// ═══════════════════════════════════════
+(async function init() {
+  await openDB();
+  suppliers = await getSuppliers();
+  if (suppliers.length > 0) {
+    currentSupplierId = suppliers[0].id;
+    const evalRec = await getEvaluation(currentSupplierId);
+    if (evalRec) currentEval = evalRec.data || {};
+    currentPhotos = await getPhotos(currentSupplierId);
+  }
+  renderAll();
+  if (currentSupplierId && Object.keys(currentEval).length > 0) {
+    requestAnimationFrame(() => {
+      applyFormState(currentEval);
+      updateProgress();
+    });
+  }
+})();
+</script>
+</body>
+</html>
