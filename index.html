@@ -588,17 +588,22 @@ async function renderAll() {
   renderSupplierBar();
   renderSectionNav();
 
+  // Always render main content — even without a supplier yet
   if (currentSupplierId) {
     const evalRec = await getEvaluation(currentSupplierId);
     currentEval = evalRec ? evalRec.data : {};
     currentPhotos = await getPhotos(currentSupplierId);
-    renderMainContent();
-    if (evalRec && evalRec.data) {
-      // Defer applying form state until after DOM is built
-      requestAnimationFrame(() => applyFormState(evalRec.data));
-    }
-    updateProgress();
+  } else {
+    currentEval = {};
+    currentPhotos = [];
   }
+  renderMainContent();
+
+  if (currentSupplierId && Object.keys(currentEval).length > 0) {
+    // Defer applying form state until after DOM is built
+    requestAnimationFrame(() => applyFormState(currentEval));
+  }
+  updateProgress();
 }
 
 function renderSupplierBar() {
@@ -628,13 +633,28 @@ function scrollToSection(id) {
 
 function renderMainContent() {
   const mc = document.getElementById('mainContent');
+  if (!currentSupplierId) {
+    // No supplier yet — show welcome screen
+    mc.innerHTML = `<div class="card" style="text-align:center;padding:60px 24px;">
+      <div style="font-size:56px;margin-bottom:16px;">🏭</div>
+      <h2 style="border:none;justify-content:center;margin-bottom:8px;">欢迎使用工厂考察清单</h2>
+      <p style="color:var(--text-secondary);font-size:15px;margin-bottom:24px;">请先创建一个供应商，开始评估</p>
+      <button class="btn btn-primary" style="font-size:16px;padding:14px 32px;" onclick="openSupplierModal()">➕ 新建供应商</button>
+      <p style="margin-top:16px;font-size:12px;color:var(--text-secondary);">或点击底部「📥 导入数据」恢复之前的数据</p>
+      <div style="margin-top:20px;font-size:13px;color:var(--text-secondary);">
+        <p>📱 添加到主屏幕后可用作独立 App</p>
+        <p>📡 首次加载后离线也能使用</p>
+        <p>📸 支持现场拍照存储</p>
+      </div>
+    </div>`;
+    return;
+  }
   mc.innerHTML = sections.map(sec => renderSection(sec)).join('');
   bindVetoClicks();
-  bindPhotoButtons();
   bindScoreAutoCalc();
   // Re-apply form state
   if (Object.keys(currentEval).length > 0) {
-    applyFormState(currentEval);
+    requestAnimationFrame(() => applyFormState(currentEval));
   }
 }
 
